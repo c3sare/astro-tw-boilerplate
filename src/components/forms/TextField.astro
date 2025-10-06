@@ -3,23 +3,92 @@ import Label from "@/components/starwind/label";
 import Input from "@/components/starwind/input";
 
 type Props = {
-    name: string;
-    label: string;
-    id?: string;
-    class?: string;
-    error?: string;
-    size?: Parameters<typeof Label>[0]["size"]
-} & Parameters<typeof Input>[0]
+  name: string;
+  label: string;
+  id?: string;
+  class?: string;
+  error?: string;
+  size?: Parameters<typeof Label>[0]["size"];
+} & Parameters<typeof Input>[0];
 
-const {name, label, id, type="text", class:className, error, size="sm", ...rest} = Astro.props
+const {
+  name,
+  label,
+  id,
+  type = "text",
+  class: className,
+  error,
+  size = "sm",
+  ...rest
+} = Astro.props;
 
 const isError = !!error;
-
 ---
-<>
-<Label size={size} class:list={[className, {'text-error': isError}]}>
-    {label}
-    <Input size={size} id={id} name={name} type={type} size={size} {...rest} class:list={[{'border-error text-error': isError}]}/>
+
+<Label
+  size={size}
+  class:list={["group [&.error]:text-error", className, { error: isError }]}
+>
+  {label}
+  <Input
+    data-text-field
+    size={size}
+    id={id}
+    name={name}
+    type={type}
+    size={size}
+    {...rest}
+    class:list={[
+      {
+        "group-[.error]:border-error group-[.error]:text-error": isError,
+      },
+    ]}
+  />
+  {isError && <p class="text-error text-xs">{error}</p>}
 </Label>
-{isError && <p class="text-error text-xs">{error}</p>}
-</>
+<script>
+  class InputHandler {
+    private inputElement: HTMLInputElement;
+
+    constructor(input: HTMLInputElement) {
+      this.inputElement = input;
+      this.setupEventListeners();
+    }
+
+    private setupEventListeners(): void {
+      this.inputElement.addEventListener("input", () =>
+        this.handleStateChange()
+      );
+    }
+
+    private handleStateChange(): void {
+      if (this.inputElement.disabled) return;
+      console.log("input");
+
+      const label = this.inputElement.parentElement!;
+      const isError = label.classList.contains("error");
+
+      if (isError) {
+        label.classList.remove("error");
+        label.querySelector("p")?.remove();
+      }
+    }
+  }
+
+  // Store instances in a WeakMap to avoid memory leaks
+  const inputInstances = new WeakMap<HTMLInputElement, InputHandler>();
+
+  const setupInputs = () => {
+    document
+      .querySelectorAll<HTMLInputElement>("[data-text-field]")
+      .forEach((input) => {
+        if (!inputInstances.has(input)) {
+          console.log(input);
+          inputInstances.set(input, new InputHandler(input));
+        }
+      });
+  };
+
+  setupInputs();
+  document.addEventListener("astro:after-swap", setupInputs);
+</script>
