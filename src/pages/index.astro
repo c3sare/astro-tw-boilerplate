@@ -4,12 +4,7 @@ import Button from "@/components/starwind/button";
 import Layout from "../layouts/Layout.astro";
 
 import { loginSchema } from "@/validators/loginSchema";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/starwind/card";
+import Card from "@/components/starwind/card";
 
 const errors = { email: "", password: "" };
 if (Astro.request.method === "POST") {
@@ -35,11 +30,11 @@ if (Astro.request.method === "POST") {
 
 <Layout title="Homepage">
   <div class="min-h-screen flex justify-center items-center">
-    <Card class="max-w-sm">
-      <CardHeader>
-        <CardTitle>Login</CardTitle>
-      </CardHeader>
-      <CardContent>
+    <Card.Root class="max-w-sm">
+      <Card.Header>
+        <Card.Title>Login</Card.Title>
+      </Card.Header>
+      <Card.Content>
         <form class="flex flex-col gap-2" method="POST">
           <TextField
             label="Email"
@@ -59,7 +54,7 @@ if (Astro.request.method === "POST") {
           />
           <Button type="submit" class="w-full">Submit</Button>
         </form>
-      </CardContent>
-    </Card>
+      </Card.Content>
+    </Card.Root>
   </div>
 </Layout>
