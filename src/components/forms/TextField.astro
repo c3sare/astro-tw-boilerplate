@@ -1,0 +1,25 @@
+---
+import Label from "@/components/starwind/label";
+import Input from "@/components/starwind/input";
+
+type Props = {
+    name: string;
+    label: string;
+    id?: string;
+    class?: string;
+    error?: string;
+    size?: Parameters<typeof Label>[0]["size"]
+} & Parameters<typeof Input>[0]
+
+const {name, label, id, type="text", class:className, error, size="sm", ...rest} = Astro.props
+
+const isError = !!error;
+
+---
+<>
+<Label size={size} class:list={[className, {'text-error': isError}]}>
+    {label}
+    <Input size={size} id={id} name={name} type={type} size={size} {...rest} class:list={[{'border-error text-error': isError}]}/>
+</Label>
+{isError && <p class="text-error text-xs">{error}</p>}
+</>

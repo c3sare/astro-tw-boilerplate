@@ -1,11 +1,54 @@
 ---
-import Welcome from '../components/Welcome.astro';
+import TextField from '@/components/forms/TextField.astro';
+import Button from '@/components/starwind/button';
 import Layout from '../layouts/Layout.astro';
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+import {loginSchema} from "@/validators/loginSchema";
+
+const errors = { email: "", password: "" };
+if (Astro.request.method === "POST") {
+	try {
+		const data = await Astro.request.formData()
+
+		const {email, password} = loginSchema.parse({
+			email: data.get("email"),
+			password: data.get("password")
+		});
+
+		if(email !== "example@mail.com") errors.email += "Email doesn't exists"
+
+		if(email === "example@mail.com" && password !== "zaq1@#$!") errors.password += "Password is incorrect!"
+
+
+	} catch(error) {
+		if (error instanceof Error) {
+			console.error(error.message);
+		}
+	}
+}
 ---
 
-<Layout>
-	<Welcome />
+<Layout title="Homepage">
+	<div class="min-h-screen flex items-center justify-center">
+		<form class="max-w-sm border rounded-xl p-2 bg-card text-card-foreground flex flex-col gap-2" method="POST">
+			<h2 class="text-xl font-bold text-center border-b pb-2">Sign in</h2>
+			<TextField
+				label="Email"
+				name="email"
+				type="email"
+				required
+				minlength="0"
+				error={errors.email}
+			/>
+			<TextField
+				label="Password"
+				name="password"
+				type="password"
+				required
+				minlength="0"
+				error={errors.password}
+			/>
+			<Button type="submit" class="w-full">Submit</Button>
+		</form>
+	</div>
 </Layout>
